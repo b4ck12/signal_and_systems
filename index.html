@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Signals &amp; Systems — Interactive Study Guide (USTH)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --teal: #0d9488;
+    --teal-soft: #f0fdfa;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --rose: #e11d48;
+    --rose-soft: #fff1f2;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --sidebar-w: 270px;
+    --header-h: 64px;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  /* Header */
+  header.topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; z-index: 100;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .brand-badge {
+    background: var(--primary); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 3px 8px; border-radius: 6px; letter-spacing: 0.4px;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .lang-toggle {
+    display: inline-flex; background: var(--surface-2); padding: 3px;
+    border-radius: 8px; border: 1px solid var(--border);
+  }
+  .lang-btn {
+    border: none; background: transparent; padding: 5px 12px; border-radius: 6px;
+    font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .lang-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
+  .menu-btn {
+    display: none; border: 1px solid var(--border); background: var(--surface);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 16px;
+  }
+
+  /* Layout */
+  .layout { display: flex; padding-top: var(--header-h); min-height: 100vh; }
+  nav.sidebar {
+    position: fixed; top: var(--header-h); left: 0; bottom: 0; width: var(--sidebar-w);
+    background: var(--surface); border-right: 1px solid var(--border);
+    padding: 18px 14px; overflow-y: auto; z-index: 90;
+    transition: transform 0.2s ease;
+  }
+  .nav-group { margin-bottom: 18px; }
+  .nav-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--subtle); padding: 0 10px 6px;
+  }
+  .nav-link {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; border-radius: var(--radius-sm);
+    text-decoration: none; color: var(--muted); font-size: 13.5px; font-weight: 500;
+    transition: all 0.12s ease;
+  }
+  .nav-link:hover { background: var(--surface-2); color: var(--text); }
+  .nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .nav-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 5px; font-size: 11px; font-weight: 700;
+    background: var(--surface-2); color: var(--subtle); flex-shrink: 0;
+  }
+  .nav-link.active .nav-num { background: var(--primary); color: #fff; }
+
+  main.content {
+    margin-left: var(--sidebar-w); flex: 1; padding: 28px 36px 80px;
+    max-width: 1080px;
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 32px; margin-bottom: 24px;
+  }
+  .hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .hero p { color: var(--muted); max-width: 720px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+  }
+  .chip.blue { background: var(--primary-soft); border-color: #bfdbfe; color: var(--primary); }
+  .chip.teal { background: var(--teal-soft); border-color: #99f6e4; color: var(--teal); }
+  .chip.amber { background: var(--amber-soft); border-color: #fde68a; color: var(--amber); }
+
+  /* Sections */
+  section.chapter {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 26px 28px; margin-bottom: 24px;
+    scroll-margin-top: calc(var(--header-h) + 18px);
+  }
+  .ch-header {
+    display: flex; align-items: center; gap: 12px;
+    padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--border);
+  }
+  .ch-badge {
+    background: var(--primary-soft); color: var(--primary);
+    font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 7px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .ch-badge.teal { background: var(--teal-soft); color: var(--teal); }
+  .ch-badge.amber { background: var(--amber-soft); color: var(--amber); }
+  .ch-badge.rose { background: var(--rose-soft); color: var(--rose); }
+  section.chapter h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+  section.chapter h3 { font-size: 15.5px; font-weight: 700; margin: 18px 0 8px; color: var(--text); }
+  section.chapter p { margin-bottom: 10px; color: #1e293b; }
+  section.chapter ul { margin: 6px 0 12px 20px; color: #1e293b; }
+  section.chapter li { margin-bottom: 4px; }
+
+  /* Callouts */
+  .callout {
+    border-radius: var(--radius-sm); padding: 12px 16px; margin: 12px 0;
+    border-left: 4px solid var(--primary); background: var(--primary-soft); font-size: 14px;
+  }
+  .callout.eli5 { border-left-color: var(--teal); background: var(--teal-soft); }
+  .callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+  .callout.danger { border-left-color: var(--rose); background: var(--rose-soft); }
+  .callout strong { display: block; margin-bottom: 2px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+  /* Math box */
+  .formula {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px 18px; margin: 12px 0;
+    font-size: 15px; color: #0f172a;
+    overflow-x: auto; text-align: center;
+  }
+  .formula .katex-display { margin: 4px 0; }
+  .sol-body .katex-display { margin: 6px 0; overflow-x: auto; }
+  .q-text .katex { font-size: 1.03em; }
+  code {
+    font-family: var(--mono); background: var(--surface-2);
+    padding: 1px 6px; border-radius: 5px; font-size: 13px; color: #0f172a;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td {
+    padding: 9px 12px; border: 1px solid var(--border); text-align: left; vertical-align: top;
+  }
+  th { background: var(--surface-2); font-weight: 700; font-size: 12.5px; color: var(--muted); }
+  tr:hover td { background: #f8fafc; }
+
+  /* Grid cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 12px 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0; }
+  .mini-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .mini-card h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; color: var(--primary); }
+  .mini-card p { font-size: 13px; color: var(--muted); margin: 0; }
+
+  /* Interactive Canvas Labs */
+  .lab {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin: 16px 0;
+  }
+  .lab-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .lab-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .lab-tag {
+    font-size: 11px; font-weight: 700; background: var(--primary); color: #fff;
+    padding: 2px 7px; border-radius: 5px;
+  }
+  canvas.plot {
+    width: 100%; height: 220px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius-sm); display: block;
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    margin-top: 12px; font-size: 13px;
+  }
+  .ctrl { display: flex; align-items: center; gap: 8px; }
+  .ctrl label { font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .ctrl input[type="range"] { accent-color: var(--primary); width: 130px; cursor: pointer; }
+  .ctrl select, .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 5px 11px; border-radius: 7px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.12s ease;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn.primary:hover { background: #1d4ed8; }
+  .val-pill {
+    font-family: var(--mono); font-size: 12px; background: var(--surface);
+    border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; min-width: 44px; text-align: center;
+  }
+  .status-pill {
+    font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  }
+  .status-pill.ok { background: #dcfce7; color: #166534; }
+  .status-pill.bad { background: #ffe4e6; color: #9f1239; }
+
+  /* Diagrams */
+  .diagram-flow {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 8px; padding: 14px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); margin: 12px 0;
+  }
+  .d-node {
+    background: var(--surface); border: 1.5px solid #cbd5e1; border-radius: 8px;
+    padding: 8px 12px; font-size: 12.5px; font-weight: 600; text-align: center;
+    text-decoration: none; color: var(--text); transition: all 0.12s;
+  }
+  .d-node.highlight { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .d-node.teal { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
+  .d-arrow { color: var(--subtle); font-weight: 800; font-size: 16px; }
+
+  /* Exam Accordions */
+  .exam-card {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    margin: 14px 0; overflow: hidden; background: var(--surface);
+  }
+  .exam-head {
+    background: var(--surface-2); padding: 12px 16px;
+    font-weight: 700; font-size: 14.5px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .q-item { border-top: 1px solid var(--border); padding: 14px 16px; }
+  .q-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .q-text { font-size: 14px; flex: 1; }
+  .q-text .q-tag {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    background: var(--primary-soft); color: var(--primary);
+    padding: 1px 7px; border-radius: 5px; margin-right: 6px;
+  }
+  .sol-btn {
+    border: 1px solid #bfdbfe; background: var(--primary-soft); color: var(--primary);
+    font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 7px;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .sol-btn:hover { background: #dbeafe; }
+  .sol-body {
+    display: none; margin-top: 10px; padding: 12px 14px;
+    background: var(--teal-soft); border: 1px solid #99f6e4; border-radius: var(--radius-sm);
+    font-size: 13.5px; color: #0f172a;
+  }
+  .sol-body.open { display: block; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    nav.sidebar { transform: translateX(-100%); box-shadow: 0 8px 24px rgba(15,23,42,0.12); }
+    nav.sidebar.open { transform: translateX(0); }
+    .menu-btn { display: inline-flex; }
+    main.content { margin-left: 0; padding: 18px 14px 60px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+    <span class="brand-badge">USTH · ICT2.004</span>
+    <span data-i18n="siteTitle">Tín Hiệu &amp; Hệ Thống — Học Tương Tác</span>
+  </div>
+  <div class="topbar-right">
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button class="lang-btn active" id="btnVI" onclick="setLang('vi')">VI</button>
+      <button class="lang-btn" id="btnEN" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <div class="nav-label" data-i18n="navCore">Chương trình chính</div>
+      <a class="nav-link active" href="#ch1"><span class="nav-num">1</span><span data-i18n="n1">Tín hiệu &amp; Phép biến đổi</span></a>
+      <a class="nav-link" href="#ch2"><span class="nav-num">2</span><span data-i18n="n2">Hệ thống &amp; Tính chất</span></a>
+      <a class="nav-link" href="#ch3"><span class="nav-num">3</span><span data-i18n="n3">LTI rời rạc (Tổng chập)</span></a>
+      <a class="nav-link" href="#ch4"><span class="nav-num">4</span><span data-i18n="n4">LTI liên tục (Tích phân chập)</span></a>
+      <a class="nav-link" href="#ch5"><span class="nav-num">5</span><span data-i18n="n5">Chuỗi Fourier liên tục (CTFS)</span></a>
+      <a class="nav-link" href="#ch6"><span class="nav-num">6</span><span data-i18n="n6">Chuỗi Fourier rời rạc (DTFS)</span></a>
+      <a class="nav-link" href="#ch7"><span class="nav-num">7</span><span data-i18n="n7">Biến đổi Fourier liên tục (CTFT)</span></a>
+      <a class="nav-link" href="#ch8"><span class="nav-num">8</span><span data-i18n="n8">Biến đổi Fourier rời rạc (DTFT)</span></a>
+      <a class="nav-link" href="#ch9"><span class="nav-num">9</span><span data-i18n="n9">Lấy mẫu &amp; Aliasing</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label" data-i18n="navExt">Mở rộng &amp; Ôn thi</div>
+      <a class="nav-link" href="#ch10"><span class="nav-num">10</span><span data-i18n="n10">Laplace &amp; Z-Transform</span></a>
+      <a class="nav-link" href="#exams"><span class="nav-num">★</span><span data-i18n="nExams">3 Đề thi cuối kỳ &amp; Giải</span></a>
+      <a class="nav-link" href="#cheatsheet"><span class="nav-num">A4</span><span data-i18n="nCheat">Bảng tóm tắt A4</span></a>
+    </div>
+  </nav>
+
+  <main class="content">
+    <!-- Hero -->
+    <div class="hero">
+      <h1 data-i18n="heroTitle">Cẩm Nang Tương Tác: Tín Hiệu và Hệ Thống</h1>
+      <p data-i18n="heroDesc">Tổng hợp toàn bộ slide USTH, giáo trình Oppenheim &amp; Willsky, playlist Neso Academy và 3 đề thi cuối kỳ thật. Giải thích kiểu dễ hiểu nhất, kèm mô phỏng trực quan tương tác bằng Canvas &amp; SVG — chạy 100% offline.</p>
+      <div class="chip-row">
+        <span class="chip blue" data-i18n="chip1">6 mô phỏng tương tác trực tiếp</span>
+        <span class="chip teal" data-i18n="chip2">Đủ 3 đề thi thật + bấm xem giải</span>
+        <span class="chip amber" data-i18n="chip3">Chuyển ngôn ngữ VI / EN tức thì</span>
+      </div>
+      <div class="diagram-flow" style="margin-top:16px;">
+        <a class="d-node highlight" href="#ch1" data-i18n="rm1">1. Tín hiệu</a><span class="d-arrow">→</span>
+        <a class="d-node" href="#ch2" data-i18n="rm2">2. Hệ thống</a><span class="d-arrow">→</span>
+        <a class="d-node" href="#ch3" data-i18n="rm3">3–4. LTI &amp; Chập</a><span class="d-arrow">→</span>
+        <a class="d-node teal" href="#ch5" data-i18n="rm4">5–6. Chuỗi Fourier</a><span class="d-arrow">→</span>
+        <a class="d-node teal" href="#ch7" data-i18n="rm5">7–8. CTFT &amp; DTFT</a><span class="d-arrow">→</span>
+        <a class="d-node" href="#ch9" data-i18n="rm6">9. Lấy mẫu</a><span class="d-arrow">→</span>
+        <a class="d-node" href="#ch10" data-i18n="rm7">10. Laplace &amp; Z</a>
+      </div>
+    </div>
+
+    <!-- CH 1 -->
+    <section class="chapter" id="ch1">
+      <div class="ch-header">
+        <span class="ch-badge" data-i18n="ch1b">Chương 1</span>
+        <h2 data-i18n="ch1t">Tín hiệu &amp; Các phép biến đổi cơ bản</h2>
+      </div>
+      <div class="callout eli5">
+        <strong data-i18n="eli5L">Giải thích kiểu bé 5 tuổi</strong>
+        <span data-i18n="ch1eli5">Tín hiệu giống như câu chuyện kể lại một thứ thay đổi theo thời gian (tiếng bạn hát, nhiệt độ trong ngày, hay bức ảnh). Giá trị đứng yên mãi mãi (hằng số DC) không có thay đổi nên chẳng kể thêm thông tin gì mới!</span>
+      </div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4 data-i18n="c1k1t">Liên tục (CT) vs Rời rạc (DT)</h4>
+          <p data-i18n="c1k1p">Trục ngang (thời gian): cầu trượt trơn <code>x(t)</code> vs bậc thang <code>x[n]</code>.</p>
+        </div>
+        <div class="mini-card">
+          <h4 data-i18n="c1k2t">Analog vs Digital</h4>
+          <p data-i18n="c1k2p">Trục dọc (biên độ): núm xoay vô số mức vs nút bấm số hữu hạn mức.</p>
+        </div>
+        <div class="mini-card">
+          <h4 data-i18n="c1k3t">Năng lượng vs Công suất</h4>
+          <p data-i18n="c1k3p">Energy: tiếng vỗ tay ngắn (<code>0&lt;E&lt;∞, P=0</code>). Power: tủ lạnh kêu mãi (<code>E=∞, 0&lt;P&lt;∞</code>).</p>
+        </div>
+      </div>
+
+      <!-- Interactive Lab 1: Signal Transformations -->
+      <div class="lab">
+        <div class="lab-head">
+          <div class="lab-title"><span class="lab-tag">LAB 1</span><span data-i18n="lab1t">Mô phỏng Biến đổi Tín hiệu: y(t) = x(a·t + b)</span></div>
+          <button class="btn" onclick="resetLab1()" data-i18n="reset">Đặt lại</button>
+        </div>
+        <canvas id="cvTransform" class="plot"></canvas>
+        <div class="controls">
+          <div class="ctrl"><label>a (scale/flip):</label><input type="range" id="slA" min="-2.5" max="2.5" step="0.25" value="1" oninput="drawLab1()"><span class="val-pill" id="vA">1</span></div>
+          <div class="ctrl"><label>b (shift):</label><input type="range" id="slB" min="-3" max="3" step="0.5" value="0" oninput="drawLab1()"><span class="val-pill" id="vB">0</span></div>
+          <span style="font-size:12.5px;color:var(--subtle);" data-i18n="lab1leg">Xám nét đứt: x(t) gốc · Xanh dương: y(t) sau biến đổi</span>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <strong data-i18n="trapL">Bẫy thi chu kỳ cơ bản</strong>
+        <span data-i18n="ch1trap">Miền liên tục: <code>cos(ω₀t)</code> luôn tuần hoàn với <code>T₀ = 2π/|ω₀|</code>. Miền rời rạc: <code>cos(ω₀n)</code> hoặc <code>e^(jω₀n)</code> CHỈ tuần hoàn khi <code>ω₀/(2π) = m/N</code> là số hữu tỉ! Ví dụ <code>cos(2n)</code> KHÔNG tuần hoàn, còn <code>e^(j·3πn/5)</code> có <code>N₀ = 10</code>.</span>
+      </div>
+      <div class="formula">$$x_e(t)=\frac{x(t)+x(-t)}{2}, \qquad x_o(t)=\frac{x(t)-x(-t)}{2}, \qquad E_x=\int_{-\infty}^{\infty}|x(t)|^2\,dt, \qquad P_x=\lim_{T\to\infty}\frac{1}{T}\int_{-T/2}^{T/2}|x(t)|^2\,dt$$</div>
+
+      <!-- Interactive Lab 2: Even / Odd -->
+      <div class="lab">
+        <div class="lab-head">
+          <div class="lab-title"><span class="lab-tag">LAB 2</span><span data-i18n="lab2t">Tách thành phần Chẵn (Even) &amp; Lẻ (Odd)</span></div>
+          <select id="eoSel" onchange="drawLab2()">
+            <option value="exp">e^(−t)·u(t)</option>
+            <option value="sin">sin(t/2) — Exam 1 A2</option>
+            <option value="mix">cos(t) + 0.6·sin(2t)</option>
+          </select>
+        </div>
+        <canvas id="cvEO" class="plot"></canvas>
+        <div class="controls" style="font-size:12.5px;color:var(--subtle);">
+          <span>■ <span style="color:#0f172a;font-weight:700;">x(t)</span></span>
+          <span>■ <span style="color:#2563eb;font-weight:700;">xₑ(t) (Even)</span></span>
+          <span>■ <span style="color:#0d9488;font-weight:700;">xₒ(t) (Odd)</span></span>
+          <span id="eoNote" style="margin-left:auto;font-weight:600;color:var(--teal);"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CH 2 -->
+    <section class="chapter" id="ch2">
+      <div class="ch-header">
+        <span class="ch-badge" data-i18n="ch2b">Chương 2</span>
+        <h2 data-i18n="ch2t">Hệ thống &amp; 6 tính chất nền tảng</h2>
+      </div>
+      <div class="diagram-flow">
+        <div class="d-node" data-i18n="sysIn">Đầu vào x(t) / x[n]</div>
+        <span class="d-arrow">→</span>
+        <div class="d-node highlight" data-i18n="sysBox">Hệ thống H (Chiếc hộp thần kỳ)</div>
+        <span class="d-arrow">→</span>
+        <div class="d-node teal" data-i18n="sysOut">Đầu ra y(t) / y[n]</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th data-i18n="thProp">Tính chất</th>
+            <th data-i18n="thEli5">Hiểu nhanh (5 tuổi)</th>
+            <th data-i18n="thEx">Ví dụ điển hình (HW 1.15–1.31)</th>
+          </tr></thead>
+          <tbody>
+            <tr><td><strong>Memoryless</strong></td><td data-i18n="p1">Chỉ quan tâm ngay lúc này</td><td><code>y(t)=3x(t)</code> (Yes) · <code>y[n]=x[n−1]</code> (No)</td></tr>
+            <tr><td><strong>Causal</strong></td><td data-i18n="p2">Không biết trước tương lai</td><td><code>y[n]=x[n]−x[n−1]</code> (Yes) · <code>y[n]=x[−n]</code> (No)</td></tr>
+            <tr><td><strong>BIBO Stable</strong></td><td data-i18n="p3">Vào bị chặn → Ra bị chặn</td><td><code>y=sin(x)</code> (Yes) · <code>y(t)=tx(t)</code> (No)</td></tr>
+            <tr><td><strong>Time-Invariant</strong></td><td data-i18n="p4">Hôm nay chạy y hệt ngày mai</td><td><code>y[n]=x[n]−x[n−1]</code> (Yes) · <code>y[n]=nx[n]</code> (No)</td></tr>
+            <tr><td><strong>Linear</strong></td><td data-i18n="p5">Cộng + Nhân tỉ lệ (x=0 → y=0!)</td><td><code>y=tx(t)</code> (Yes) · <code>y=2x[n]+5</code> (No!)</td></tr>
+            <tr><td><strong>Invertible</strong></td><td data-i18n="p6">Hoàn tác được 100%</td><td><code>y=2x</code> (Yes) · <code>y=x²</code> (No)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CH 3 -->
+    <section class="chapter" id="ch3">
+      <div class="ch-header">
+        <span class="ch-badge" data-i18n="ch3b">Chương 3</span>
+        <h2 data-i18n="ch3t">Hệ thống LTI rời rạc &amp; Tổng chập</h2>
+      </div>
+      <div class="callout eli5">
+        <strong data-i18n="eli5L">Giải thích kiểu bé 5 tuổi</strong>
+        <span data-i18n="ch3eli5">Gõ 1 phát vào cái trống (δ[n]) nghe tiếng vang h[n]. Vì mọi tín hiệu đều tách được thành nhiều cú gõ δ dịch chuyển, nên nhờ tính Tuyến tính + Bất biến, biết h[n] là tính được đầu ra cho MỌI đầu vào!</span>
+      </div>
+      <div class="formula">$$y[n] = x[n] * h[n] = \sum_{k=-\infty}^{\infty} x[k]\,h[n-k]$$</div>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Causal (LTI)</h4>
+          <p>$h[n] = 0$ <span data-i18n="forNegN">với mọi $n &lt; 0$</span></p>
+        </div>
+        <div class="mini-card">
+          <h4>BIBO Stable (LTI)</h4>
+          <p>$\sum_{n=-\infty}^{\infty} |h[n]| &lt; \infty$ <span data-i18n="absSum">(khả tổng tuyệt đối)</span></p>
+        </div>
+      </div>
+      <p style="font-size:13.5px;color:var(--muted);" data-i18n="ch3ex"><strong>Ví dụ nhanh:</strong> <code>y[n] = x[n] − 0.5·x[n−1]</code> ⇒ <code>h[n] = δ[n] − 0.5·δ[n−1]</code> → <strong>Causal</strong> (h[n]=0 khi n&lt;0) và <strong>Stable</strong> (|1|+|−0.5|=1.5 &lt; ∞).</p>
+    </section>
+
+    <!-- CH 4 -->
+    <section class="chapter" id="ch4">
+      <div class="ch-header">
+        <span class="ch-badge" data-i18n="ch4b">Chương 4</span>
+        <h2 data-i18n="ch4t">Hệ thống LTI liên tục &amp; Tích phân chập</h2>
+      </div>
+      <div class="formula">$$y(t) = x(t)*h(t) = \int_{-\infty}^{\infty} x(\tau)\,h(t-\tau)\,d\tau \qquad \big|\qquad \text{Causal: } h(t)=0\;(t&lt;0) \qquad \big|\qquad \text{Stable: } \int_{-\infty}^{\infty}|h(t)|\,dt &lt; \infty$$</div>
+
+      <!-- Interactive Lab 3: Convolution Animator -->
+      <div class="lab">
+        <div class="lab-head">
+          <div class="lab-title"><span class="lab-tag">LAB 3</span><span data-i18n="lab3t">Hoạt ảnh Tích phân chập (Flip &amp; Slide)</span></div>
+          <select id="convSel" onchange="resetConv()">
+            <option value="ex2">Exam 2 B1: e^(−2t)u(t) * e^(−t)u(t)</option>
+            <option value="ex3">Exam 3 B1: [u(t)−u(t−2)] * t·u(t)</option>
+          </select>
+        </div>
+        <canvas id="cvConvTop" class="plot" style="height:175px;margin-bottom:8px;"></canvas>
+        <canvas id="cvConvBot" class="plot" style="height:165px;"></canvas>
+        <div class="controls">
+          <button class="btn primary" id="convPlayBtn" onclick="toggleConvPlay()">▶ Play</button>
+          <div class="ctrl"><label>t =</label><input type="range" id="slConvT" min="-1" max="4.5" step="0.05" value="1.0" oninput="drawConv()"><span class="val-pill" id="vConvT">1.00</span></div>
+          <span style="font-size:12.5px;color:var(--subtle);" data-i18n="lab3leg">Xanh: x(τ) · Đỏ hồng: h(t−τ) · Tô mờ: phần chồng lấn · Dưới: y(t)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CH 5 -->
+    <section class="chapter" id="ch5">
+      <div class="ch-header">
+        <span class="ch-badge teal" data-i18n="ch5b">Chương 5</span>
+        <h2 data-i18n="ch5t">Chuỗi Fourier liên tục (CTFS)</h2>
+      </div>
+      <div class="formula">$$x(t) = \sum_{k=-\infty}^{\infty} a_k e^{jk\omega_0 t} \quad \longleftrightarrow \quad a_k = \frac{1}{T_0}\int_{T_0} x(t)e^{-jk\omega_0 t}\,dt \qquad \left(\omega_0 = \frac{2\pi}{T_0}\right)$$</div>
+      <div class="callout eli5">
+        <strong data-i18n="eli5L">Giải thích kiểu bé 5 tuổi</strong>
+        <span data-i18n="ch5eli5">Giống như pha 1 ly sinh tố từ chuối, dâu, sữa — mọi sóng tuần hoàn đều ghép từ các sóng sin/cos đơn giản! Kéo thanh trượt bên dưới để xem sóng vuông "hiện hình" khi thêm dần từng sóng hài k.</span>
+      </div>
+
+      <!-- Interactive Lab 4: Fourier Series Synthesizer -->
+      <div class="lab">
+        <div class="lab-head">
+          <div class="lab-title"><span class="lab-tag" style="background:var(--teal);">LAB 4</span><span data-i18n="lab4t">Tổng hợp Chuỗi Fourier (Sóng vuông &amp; Đề thi)</span></div>
+          <select id="fsSel" onchange="drawFS()">
+            <option value="square">Square Wave (Gibbs Phenomenon)</option>
+            <option value="ex2">Exam 2 B3: cos(2πt) + sin(4πt)</option>
+            <option value="ex3">Exam 3 B3: 1 + cos(2t) + 2sin(4t)</option>
+          </select>
+        </div>
+        <canvas id="cvFS" class="plot"></canvas>
+        <div class="controls">
+          <div class="ctrl"><label id="fsLbl">N (harmonics):</label><input type="range" id="slFS" min="1" max="25" step="1" value="5" oninput="drawFS()"><span class="val-pill" id="vFS">5</span></div>
+          <span style="font-size:12.5px;color:var(--subtle);" data-i18n="lab4leg">Xám nét đứt: sóng gốc · Xanh ngọc: tổng chuỗi Fourier cắt cụt</span>
+        </div>
+      </div>
+      <p style="font-size:13.5px;color:var(--muted);"><strong>Euler:</strong> $\cos\theta = \frac{e^{j\theta}+e^{-j\theta}}{2}$, $\sin\theta = \frac{e^{j\theta}-e^{-j\theta}}{2j}$ &nbsp;|&nbsp; <strong>Parseval:</strong> $\frac{1}{T_0}\int_{T_0}|x(t)|^2\,dt = \sum_{k=-\infty}^{\infty}|a_k|^2$</p>
+    </section>
+
+    <!-- CH 6 -->
+    <section class="chapter" id="ch6">
+      <div class="ch-header">
+        <span class="ch-badge teal" data-i18n="ch6b">Chương 6</span>
+        <h2 data-i18n="ch6t">Chuỗi Fourier rời rạc (DTFS)</h2>
+      </div>
+      <div class="formula">$$x[n] = \sum_{k=\langle N\rangle} a_k e^{jk\frac{2\pi}{N}n} \quad \longleftrightarrow \quad a_k = \frac{1}{N}\sum_{n=\langle N\rangle} x[n] e^{-jk\frac{2\pi}{N}n} \qquad (a_{k+N}=a_k)$$</div>
+      <p data-i18n="ch6p">Khác biệt lớn nhất so với liên tục: tổng chuỗi DTFS là <strong>HỮU HẠN</strong> (chỉ đúng N số hạng!) và dãy hệ số <code>aₖ</code> tuần hoàn chu kỳ N. Ví dụ: <code>x[n] = sin(2πn/5)</code> có <code>N=5, a₁ = −j/2, a₄ = a₋₁ = j/2</code>.</p>
+    </section>
+
+    <!-- CH 7 & 8 -->
+    <section class="chapter" id="ch7">
+      <div class="ch-header">
+        <span class="ch-badge teal" data-i18n="ch7b">Chương 7 &amp; 8</span>
+        <h2 data-i18n="ch7t">Biến đổi Fourier liên tục (CTFT) &amp; rời rạc (DTFT)</h2>
+      </div>
+      <div id="ch8"></div>
+      <div class="formula">$$\text{CTFT: } X(j\omega) = \int_{-\infty}^{\infty} x(t)e^{-j\omega t}\,dt \qquad \big|\qquad \text{DTFT: } X(e^{j\omega}) = \sum_{n=-\infty}^{\infty} x[n]e^{-j\omega n} \;\; (\text{periodic } 2\pi)$$</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th data-i18n="thSig">Tín hiệu</th><th data-i18n="thTrans">Biến đổi Fourier</th><th data-i18n="thNote">Ghi chú đề thi</th></tr></thead>
+          <tbody>
+            <tr><td>$e^{-at}u(t)$ ($a&gt;0$)</td><td>$\dfrac{1}{a + j\omega}$</td><td><strong>Exam 3 C1</strong></td></tr>
+            <tr><td>$e^{-a|t|}$ ($a&gt;0$)</td><td>$\dfrac{2a}{a^2 + \omega^2}$</td><td><strong>Exam 2 C1</strong></td></tr>
+            <tr><td>$\text{rect}(t)$: $1$ ($|t|\le T$)</td><td>$\dfrac{2\sin(\omega T)}{\omega}$</td><td><strong>Exam 3 C2</strong> (max $2T$ @ $\omega=0$)</td></tr>
+            <tr><td>$a^n u[n]$ ($|a|&lt;1$)</td><td>$\dfrac{1}{1 - a e^{-j\omega}}$</td><td><strong>Exam 2 C2</strong> (max $\frac{1}{1-|a|}$)</td></tr>
+            <tr><td>$x(t) * h(t)$</td><td>$X(j\omega)\cdot H(j\omega)$</td><td><strong>Exam 1 C1</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Lab 5: Magnitude Spectrum -->
+      <div class="lab">
+        <div class="lab-head">
+          <div class="lab-title"><span class="lab-tag" style="background:var(--teal);">LAB 5</span><span data-i18n="lab5t">Khám phá Phổ biên độ |X(ω)| &amp; |X(e^(jω))|</span></div>
+          <select id="specSel" onchange="drawSpec()">
+            <option value="exp1">CTFT: e^(−at)u(t) (Exam 3 C1)</option>
+            <option value="exp2">CTFT: e^(−a|t|) (Exam 2 C1)</option>
+            <option value="rect">CTFT: Rect pulse |t|≤T (Exam 3 C2)</option>
+            <option value="dtft">DTFT: aⁿu[n] (Exam 2 C2)</option>
+          </select>
+        </div>
+        <canvas id="cvSpec" class="plot"></canvas>
+        <div class="controls">
+          <div class="ctrl"><label id="specLbl">a =</label><input type="range" id="slSpec" min="-0.85" max="2.5" step="0.05" value="0.5" oninput="drawSpec()"><span class="val-pill" id="vSpec">0.50</span></div>
+          <span class="status-pill ok" id="specPeak">Max = 2.00 @ ω = 0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CH 9 -->
+    <section class="chapter" id="ch9">
+      <div class="ch-header">
+        <span class="ch-badge amber" data-i18n="ch9b">Chương 9</span>
+        <h2 data-i18n="ch9t">Định lý lấy mẫu Nyquist &amp; Aliasing</h2>
+      </div>
+      <div class="callout eli5">
+        <strong data-i18n="eli5L">Giải thích kiểu bé 5 tuổi</strong>
+        <span data-i18n="ch9eli5">Giống bánh xe ngựa quay nhanh trong phim trông như quay ngược lại khi máy quay chụp quá chậm! Để không bị méo (Aliasing), phải lấy mẫu nhanh gấp đôi tần số lớn nhất: <code>fₛ &gt; 2·f_M</code>.</span>
+      </div>
+      <div class="lab">
+        <div class="lab-head">
+          <div class="lab-title"><span class="lab-tag" style="background:var(--amber);">LAB 6</span><span data-i18n="lab6t">Mô phỏng Lấy mẫu &amp; Hiện tượng Aliasing</span></div>
+          <span class="status-pill ok" id="sampStatus">OK: fₛ &gt; 2f_M</span>
+        </div>
+        <canvas id="cvSamp" class="plot"></canvas>
+        <div class="controls">
+          <div class="ctrl"><label>fₛ (Hz):</label><input type="range" id="slFs" min="1.2" max="10" step="0.2" value="6" oninput="drawSamp()"><span class="val-pill" id="vFs">6.0</span></div>
+          <span style="font-size:12.5px;color:var(--subtle);" data-i18n="lab6leg">Tín hiệu gốc f_M = 2 Hz (Nyquist = 4 Hz). Thử kéo fₛ &lt; 4 Hz để thấy sóng giả!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CH 10 -->
+    <section class="chapter" id="ch10">
+      <div class="ch-header">
+        <span class="ch-badge amber" data-i18n="ch10b">Chương 10 · Mở rộng</span>
+        <h2 data-i18n="ch10t">Tổng quan Biến đổi Laplace &amp; Z-Transform</h2>
+      </div>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Laplace Transform (CT)</h4>
+          <p><code>X(s) = ∫ x(t)e<sup>−st</sup>dt</code> · <code>e<sup>−at</sup>u(t) ↔ 1/(s+a)</code>, ROC: <code>Re(s) &gt; −a</code>.<br/>
+          <strong data-i18n="rocL">Quy tắc vàng:</strong> Causal = nửa mặt phẳng phải; Stable = chứa trục ảo <code>Re(s)=0</code>.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Z-Transform (DT)</h4>
+          <p><code>X(z) = ∑ x[n]z<sup>−n</sup></code> · <code>aⁿu[n] ↔ 1/(1−az<sup>−1</sup>)</code>, ROC: <code>|z| &gt; |a|</code>.<br/>
+          <strong data-i18n="rocZ">Quy tắc vàng:</strong> Causal = ngoài cực lớn nhất; Stable = chứa đường tròn <code>|z|=1</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXAMS -->
+    <section class="chapter" id="exams">
+      <div class="ch-header">
+        <span class="ch-badge rose" data-i18n="exb">Đề thi thật</span>
+        <h2 data-i18n="ext">3 Đề thi cuối kỳ USTH (Bấm để xem lời giải)</h2>
+      </div>
+      <div id="examContainer"></div>
+    </section>
+
+    <!-- CHEAT SHEET -->
+    <section class="chapter" id="cheatsheet">
+      <div class="ch-header">
+        <span class="ch-badge" data-i18n="csb">Phụ lục A4</span>
+        <h2 data-i18n="cst">Bảng tóm tắt siêu gọn (Chép vào tờ A4)</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th data-i18n="csTopic">Chủ đề</th><th data-i18n="csForm">Công thức cốt lõi</th></tr></thead>
+          <tbody>
+            <tr><td>Even / Odd</td><td>$x_e(t)=\frac{x(t)+x(-t)}{2}$ &nbsp;|&nbsp; $x_o(t)=\frac{x(t)-x(-t)}{2}$</td></tr>
+            <tr><td>Period (CT / DT)</td><td>CT: $T_0=\frac{2\pi}{|\omega_0|}$, sum iff $\frac{T_1}{T_2}\in\mathbb{Q}$ · DT: $\frac{\omega_0}{2\pi}=\frac{m}{N}\in\mathbb{Q}\Rightarrow N_0=N$</td></tr>
+            <tr><td>LTI Convolution</td><td>DT: $\sum x[k]h[n-k]$ · CT: $\int x(\tau)h(t-\tau)\,d\tau$</td></tr>
+            <tr><td>LTI Causal / Stable</td><td>Causal: $h=0$ ($t,n&lt;0$) · Stable: $\int|h|\,dt&lt;\infty$ or $\sum|h|&lt;\infty$</td></tr>
+            <tr><td>CTFS / DTFS</td><td>CT: $a_k=\frac{1}{T_0}\int_{T_0} x(t)e^{-jk\omega_0 t}\,dt$ · DT: $a_k=\frac{1}{N}\sum_{n=\langle N\rangle} x[n]e^{-jk\frac{2\pi}{N}n}$</td></tr>
+            <tr><td>CTFT Pairs</td><td>$e^{-at}u(t)\leftrightarrow\frac{1}{a+j\omega}$ · $e^{-a|t|}\leftrightarrow\frac{2a}{a^2+\omega^2}$ · $\text{rect}_{[-T,T]}\leftrightarrow\frac{2\sin(\omega T)}{\omega}$</td></tr>
+            <tr><td>DTFT Pair</td><td>$a^n u[n]\leftrightarrow\frac{1}{1-ae^{-j\omega}}$ · max at $\omega=0$ ($0&lt;a&lt;1$)</td></tr>
+            <tr><td>Nyquist</td><td>$f_s &gt; 2f_M$ (no aliasing)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const I18N = {
+  vi: {
+    siteTitle: "Tín Hiệu & Hệ Thống — Học Tương Tác",
+    navCore: "Chương trình chính", navExt: "Mở rộng & Ôn thi",
+    n1: "Tín hiệu & Phép biến đổi", n2: "Hệ thống & Tính chất", n3: "LTI rời rạc (Tổng chập)",
+    n4: "LTI liên tục (Tích phân chập)", n5: "Chuỗi Fourier liên tục (CTFS)", n6: "Chuỗi Fourier rời rạc (DTFS)",
+    n7: "Biến đổi Fourier liên tục (CTFT)", n8: "Biến đổi Fourier rời rạc (DTFT)", n9: "Lấy mẫu & Aliasing",
+    n10: "Laplace & Z-Transform", nExams: "3 Đề thi cuối kỳ & Giải", nCheat: "Bảng tóm tắt A4",
+    heroTitle: "Cẩm Nang Tương Tác: Tín Hiệu và Hệ Thống",
+    heroDesc: "Tổng hợp toàn bộ slide USTH, giáo trình Oppenheim & Willsky, playlist Neso Academy và 3 đề thi cuối kỳ thật. Giải thích kiểu dễ hiểu nhất, kèm mô phỏng trực quan tương tác bằng Canvas & SVG — chạy 100% offline.",
+    chip1: "6 mô phỏng tương tác trực tiếp", chip2: "Đủ 3 đề thi thật + bấm xem giải", chip3: "Chuyển ngôn ngữ VI / EN tức thì",
+    rm1: "1. Tín hiệu", rm2: "2. Hệ thống", rm3: "3–4. LTI & Chập", rm4: "5–6. Chuỗi Fourier", rm5: "7–8. CTFT & DTFT", rm6: "9. Lấy mẫu", rm7: "10. Laplace & Z",
+    ch1b: "Chương 1", ch1t: "Tín hiệu & Các phép biến đổi cơ bản", eli5L: "Giải thích kiểu bé 5 tuổi",
+    ch1eli5: "Tín hiệu giống như câu chuyện kể lại một thứ thay đổi theo thời gian (tiếng bạn hát, nhiệt độ trong ngày, hay bức ảnh). Giá trị đứng yên mãi mãi (hằng số DC) không có thay đổi nên chẳng kể thêm thông tin gì mới!",
+    c1k1t: "Liên tục (CT) vs Rời rạc (DT)", c1k1p: "Trục ngang (thời gian): cầu trượt trơn x(t) vs bậc thang x[n].",
+    c1k2t: "Analog vs Digital", c1k2p: "Trục dọc (biên độ): núm xoay vô số mức vs nút bấm số hữu hạn mức.",
+    c1k3t: "Năng lượng vs Công suất", c1k3p: "Energy: tiếng vỗ tay ngắn (0 &lt; E &lt; ∞, P = 0). Power: tủ lạnh kêu mãi (E = ∞, 0 &lt; P &lt; ∞).",
+    lab1t: "Mô phỏng Biến đổi Tín hiệu: y(t) = x(a·t + b)", reset: "Đặt lại",
+    lab1leg: "Xám nét đứt: x(t) gốc · Xanh dương: y(t) sau biến đổi",
+    trapL: "Bẫy thi chu kỳ cơ bản",
+    ch1trap: "Miền liên tục: cos(ω₀t) luôn tuần hoàn với T₀ = 2π/|ω₀|. Miền rời rạc: cos(ω₀n) hoặc e^(jω₀n) CHỈ tuần hoàn khi ω₀/(2π) = m/N là số hữu tỉ! Ví dụ cos(2n) KHÔNG tuần hoàn, còn e^(j·3πn/5) có N₀ = 10.",
+    lab2t: "Tách thành phần Chẵn (Even) & Lẻ (Odd)",
+    ch2b: "Chương 2", ch2t: "Hệ thống & 6 tính chất nền tảng",
+    sysIn: "Đầu vào x(t) / x[n]", sysBox: "Hệ thống H (Chiếc hộp thần kỳ)", sysOut: "Đầu ra y(t) / y[n]",
+    thProp: "Tính chất", thEli5: "Hiểu nhanh (5 tuổi)", thEx: "Ví dụ điển hình (HW 1.15–1.31)",
+    p1: "Chỉ quan tâm ngay lúc này", p2: "Không biết trước tương lai", p3: "Vào bị chặn → Ra bị chặn",
+    p4: "Hôm nay chạy y hệt ngày mai", p5: "Cộng + Nhân tỉ lệ (x=0 → y=0!)", p6: "Hoàn tác được 100%",
+    ch3b: "Chương 3", ch3t: "Hệ thống LTI rời rạc & Tổng chập",
+    ch3eli5: "Gõ 1 phát vào cái trống (δ[n]) nghe tiếng vang h[n]. Vì mọi tín hiệu đều tách được thành nhiều cú gõ δ dịch chuyển, nên nhờ tính Tuyến tính + Bất biến, biết h[n] là tính được đầu ra cho MỌI đầu vào!",
+    forNegN: "với mọi n < 0", absSum: "(khả tổng tuyệt đối)",
+    ch3ex: "Ví dụ nhanh: y[n] = x[n] − 0.5·x[n−1] ⇒ h[n] = δ[n] − 0.5·δ[n−1] → Causal (h[n]=0 khi n<0) và Stable (|1|+|−0.5|=1.5 < ∞).",
+    ch4b: "Chương 4", ch4t: "Hệ thống LTI liên tục & Tích phân chập",
+    lab3t: "Hoạt ảnh Tích phân chập (Flip & Slide)",
+    lab3leg: "Xanh: x(τ) · Đỏ hồng: h(t−τ) · Tô mờ: phần chồng lấn · Dưới: y(t)",
+    ch5b: "Chương 5", ch5t: "Chuỗi Fourier liên tục (CTFS)",
+    ch5eli5: "Giống như pha 1 ly sinh tố từ chuối, dâu, sữa — mọi sóng tuần hoàn đều ghép từ các sóng sin/cos đơn giản! Kéo thanh trượt bên dưới để xem sóng vuông 'hiện hình' khi thêm dần từng sóng hài k.",
+    lab4t: "Tổng hợp Chuỗi Fourier (Sóng vuông & Đề thi)",
+    lab4leg: "Xám nét đứt: sóng gốc · Xanh ngọc: tổng chuỗi Fourier cắt cụt",
+    ch6b: "Chương 6", ch6t: "Chuỗi Fourier rời rạc (DTFS)",
+    ch6p: "Khác biệt lớn nhất so với liên tục: tổng chuỗi DTFS là HỮU HẠN (chỉ đúng N số hạng!) và dãy hệ số aₖ tuần hoàn chu kỳ N. Ví dụ: x[n] = sin(2πn/5) có N=5, a₁ = −j/2, a₄ = a₋₁ = j/2.",
+    ch7b: "Chương 7 & 8", ch7t: "Biến đổi Fourier liên tục (CTFT) & rời rạc (DTFT)",
+    thSig: "Tín hiệu", thTrans: "Biến đổi Fourier", thNote: "Ghi chú đề thi",
+    lab5t: "Khám phá Phổ biên độ |X(ω)| & |X(e^(jω))|",
+    ch9b: "Chương 9", ch9t: "Định lý lấy mẫu Nyquist & Aliasing",
+    ch9eli5: "Giống bánh xe ngựa quay nhanh trong phim trông như quay ngược lại khi máy quay chụp quá chậm! Để không bị méo (Aliasing), phải lấy mẫu nhanh gấp đôi tần số lớn nhất: fₛ > 2·f_M.",
+    lab6t: "Mô phỏng Lấy mẫu & Hiện tượng Aliasing",
+    lab6leg: "Tín hiệu gốc f_M = 2 Hz (Nyquist = 4 Hz). Thử kéo fₛ < 4 Hz để thấy sóng giả!",
+    ch10b: "Chương 10 · Mở rộng", ch10t: "Tổng quan Biến đổi Laplace & Z-Transform",
+    rocL: "Quy tắc vàng:", rocZ: "Quy tắc vàng:",
+    exb: "Đề thi thật", ext: "3 Đề thi cuối kỳ USTH (Bấm để xem lời giải)",
+    csb: "Phụ lục A4", cst: "Bảng tóm tắt siêu gọn (Chép vào tờ A4)",
+    csTopic: "Chủ đề", csForm: "Công thức cốt lõi",
+    showSol: "Xem lời giải", hideSol: "Ẩn lời giải"
+  },
+  en: {
+    siteTitle: "Signals & Systems — Interactive Guide",
+    navCore: "Core Curriculum", navExt: "Extensions & Exams",
+    n1: "Signals & Operations", n2: "Systems & Properties", n3: "Discrete LTI (Conv Sum)",
+    n4: "Continuous LTI (Conv Int)", n5: "Continuous Fourier Series", n6: "Discrete Fourier Series",
+    n7: "Continuous FT (CTFT)", n8: "Discrete FT (DTFT)", n9: "Sampling & Aliasing",
+    n10: "Laplace & Z-Transform", nExams: "3 Past Final Exams", nCheat: "A4 Cheat Sheet",
+    heroTitle: "Interactive Study Guide: Signals & Systems",
+    heroDesc: "Unifies all USTH slides, Oppenheim & Willsky, the Neso Academy playlist, and all 3 past final exams. ELI5 intuition paired with live Canvas & SVG simulations — runs 100% offline.",
+    chip1: "6 live interactive labs", chip2: "All 3 exams + toggle solutions", chip3: "Instant VI / EN toggle",
+    rm1: "1. Signals", rm2: "2. Systems", rm3: "3–4. LTI & Conv", rm4: "5–6. Fourier Series", rm5: "7–8. CTFT & DTFT", rm6: "9. Sampling", rm7: "10. Laplace & Z",
+    ch1b: "Chapter 1", ch1t: "Signals & Basic Operations", eli5L: "Explain Like I'm 5",
+    ch1eli5: "A signal is simply a story of how something changes over time (your voice, daily temperature, or a photo). A flat constant DC value never changes, so it carries no new information!",
+    c1k1t: "Continuous (CT) vs Discrete (DT)", c1k1p: "Horizontal axis (time): smooth ramp x(t) vs staircase steps x[n].",
+    c1k2t: "Analog vs Digital", c1k2p: "Vertical axis (amplitude): smooth knob vs discrete quantized buttons.",
+    c1k3t: "Energy vs Power", c1k3p: "Energy: a quick clap (0 &lt; E &lt; ∞, P = 0). Power: humming fridge (E = ∞, 0 &lt; P &lt; ∞).",
+    lab1t: "Signal Transformation Lab: y(t) = x(a·t + b)", reset: "Reset",
+    lab1leg: "Dashed gray: original x(t) · Blue: transformed y(t)",
+    trapL: "Fundamental Period Exam Trap",
+    ch1trap: "Continuous-time: cos(ω₀t) is always periodic with T₀ = 2π/|ω₀|. Discrete-time: cos(ω₀n) or e^(jω₀n) is periodic ONLY when ω₀/(2π) = m/N is rational! So cos(2n) is NOT periodic, while e^(j·3πn/5) has N₀ = 10.",
+    lab2t: "Even & Odd Decomposition",
+    ch2b: "Chapter 2", ch2t: "Systems & 6 Fundamental Properties",
+    sysIn: "Input x(t) / x[n]", sysBox: "System H (The Magic Box)", sysOut: "Output y(t) / y[n]",
+    thProp: "Property", thEli5: "ELI5 Meaning", thEx: "Classic Examples (HW 1.15–1.31)",
+    p1: "Only cares about right now", p2: "Cannot predict the future", p3: "Bounded in → Bounded out",
+    p4: "Same today as tomorrow", p5: "Additivity + Scaling (x=0 → y=0!)", p6: "Can be undone 100%",
+    ch3b: "Chapter 3", ch3t: "Discrete-Time LTI Systems & Convolution Sum",
+    ch3eli5: "Hit a drum once (δ[n]) and record the ring h[n]. Since every signal is a sum of shifted, scaled taps, Linearity + Time-Invariance let h[n] predict the output for ANY input!",
+    forNegN: "for all n < 0", absSum: "(absolutely summable)",
+    ch3ex: "Quick example: y[n] = x[n] − 0.5·x[n−1] ⇒ h[n] = δ[n] − 0.5·δ[n−1] → Causal (h[n]=0 for n<0) and Stable (|1|+|−0.5|=1.5 < ∞).",
+    ch4b: "Chapter 4", ch4t: "Continuous-Time LTI Systems & Convolution Integral",
+    lab3t: "Live Convolution Animator (Flip & Slide)",
+    lab3leg: "Blue: x(τ) · Rose: h(t−τ) · Shaded: overlap · Bottom: y(t)",
+    ch5b: "Chapter 5", ch5t: "Continuous-Time Fourier Series (CTFS)",
+    ch5eli5: "Like blending a smoothie from banana, strawberry, and milk — any periodic wave is built from simple sines and cosines! Drag the slider to watch a square wave emerge harmonic by harmonic.",
+    lab4t: "Fourier Series Harmonic Synthesizer",
+    lab4leg: "Dashed gray: target wave · Teal: truncated Fourier sum",
+    ch6b: "Chapter 6", ch6t: "Discrete-Time Fourier Series (DTFS)",
+    ch6p: "Biggest difference from continuous-time: DTFS is a FINITE sum (only N terms!), and aₖ repeats every N. Example: x[n] = sin(2πn/5) has N=5, a₁ = −j/2, a₄ = a₋₁ = j/2.",
+    ch7b: "Chapters 7 & 8", ch7t: "Continuous & Discrete Fourier Transforms (CTFT / DTFT)",
+    thSig: "Signal", thTrans: "Fourier Transform", thNote: "Exam Note",
+    lab5t: "Magnitude Spectrum Explorer |X(ω)| & |X(e^(jω))|",
+    ch9b: "Chapter 9", ch9t: "Nyquist Sampling Theorem & Aliasing",
+    ch9eli5: "Like a wagon wheel spinning backward in a movie when the camera shoots too slowly! To avoid aliasing, sample strictly faster than twice the highest frequency: fₛ > 2·f_M.",
+    lab6t: "Sampling & Aliasing Simulator",
+    lab6leg: "Original f_M = 2 Hz (Nyquist = 4 Hz). Drag fₛ < 4 Hz to see aliasing!",
+    ch10b: "Chapter 10 · Extension", ch10t: "Laplace Transform & Z-Transform Overview",
+    rocL: "Golden Rule:", rocZ: "Golden Rule:",
+    exb: "Past Exams", ext: "3 USTH Past Final Exams (Click to Reveal Solutions)",
+    csb: "Appendix A4", cst: "Master A4 Cheat Sheet",
+    csTopic: "Topic", csForm: "Core Formula",
+    showSol: "Show Solution", hideSol: "Hide Solution"
+  }
+};
+
+const EXAMS = [
+  {
+    title: { vi: "Đề 1 — Thi lại (Thứ 5, 05/03/2026 · 70 phút)", en: "Exam 1 — Retake Final (Thu, 05/03/2026 · 70')" },
+    items: [
+      {
+        tag: "A1",
+        q: { vi: "Cho $x_4[n] = 3e^{3\\pi(n+1/2)/5}$, tìm chu kỳ cơ bản.", en: "Given $x_4[n] = 3e^{3\\pi(n+1/2)/5}$, specify its fundamental period." },
+        s: {
+          vi: "<b>Bước 1 (Soi đề):</b> Mũ $\\frac{3\\pi(n+1/2)}{5}$ trên đề in <b>không có chữ $j$</b>.<br><b>Bước 2 — Trường hợp nguyên văn (mũ thực):</b> Vì $e^{3\\pi/5} \\approx 6.59 > 1$ nên $x_4[n]$ tăng chặt theo $n$, không bao giờ lặp lại $\\Rightarrow$ <b>không tuần hoàn (aperiodic)</b>.<br><b>Bước 3 — Trường hợp bài chuẩn Oppenheim (thiếu $j$):</b> $x_4[n] = 3e^{j\\frac{3\\pi}{5}(n+1/2)}$.<br>• Biên độ $3$ và pha $e^{j3\\pi/10}$ không đổi chu kỳ.<br>• $\\omega_0 = \\frac{3\\pi}{5} \\Rightarrow \\frac{\\omega_0}{2\\pi} = \\frac{3}{10}$ (tối giản vì $\\gcd(3,10)=1$) $\\Rightarrow$ <b>$N_0 = 10$</b>.<br><b>Kiểm tra:</b> Thay $n \\to n+10$ thì mũ cộng thêm $j6\\pi$ ($e^{j6\\pi}=1$). <i>Mẹo: đi thi viết ngắn gọn cả 2 trường hợp!</i>",
+          en: "<b>Step 1 (Inspect):</b> The printed exponent $\\frac{3\\pi(n+1/2)}{5}$ has <b>no imaginary unit $j$</b>.<br><b>Step 2 — Literally (real exponential):</b> Since $e^{3\\pi/5} \\approx 6.59 > 1$, $x_4[n]$ grows strictly and never repeats $\\Rightarrow$ <b>aperiodic</b>.<br><b>Step 3 — Intended complex exponential (Oppenheim):</b> $x_4[n] = 3e^{j\\frac{3\\pi}{5}(n+1/2)}$.<br>• Amplitude $3$ and phase $e^{j3\\pi/10}$ do not affect periodicity.<br>• $\\omega_0 = \\frac{3\\pi}{5} \\Rightarrow \\frac{\\omega_0}{2\\pi} = \\frac{3}{10}$ ($\\gcd(3,10)=1$) $\\Rightarrow$ <b>$N_0 = 10$</b>.<br><b>Check:</b> Replacing $n \\to n+10$ adds $j6\\pi$ ($e^{j6\\pi}=1$). <i>Tip: state both cases on the exam!</i>"
+        }
+      },
+      {
+        tag: "A2",
+        q: { vi: "Với $x_2(t) = \\sin\\!\\left(\\frac{1}{2}t\\right)$, tìm mọi giá trị $t$ sao cho phần chẵn chắc chắn bằng $0$.", en: "For $x_2(t) = \\sin\\!\\left(\\frac{1}{2}t\\right)$, determine all $t$ where the even part is guaranteed to be zero." },
+        s: {
+          vi: "<b>Bước 1:</b> $x_{2e}(t) = \\dfrac{x_2(t) + x_2(-t)}{2}$.<br><b>Bước 2:</b> Vì $\\sin$ là hàm lẻ nên $\\sin(-t/2) = -\\sin(t/2)$.<br><b>Bước 3:</b> $$x_{2e}(t) = \\frac{\\sin(t/2) - \\sin(t/2)}{2} = 0$$<b>Kết luận:</b> Phần chẵn bằng $0$ với <b>mọi $t \\in \\mathbb{R}$</b>.<br><i>Bẫy:</i> Đừng giải $\\sin(t/2)=0$ ($t=2k\\pi$) vì đề hỏi <b>phần chẵn</b> $x_{2e}(t)$.",
+          en: "<b>Step 1:</b> $x_{2e}(t) = \\dfrac{x_2(t) + x_2(-t)}{2}$.<br><b>Step 2:</b> Since sine is odd, $\\sin(-t/2) = -\\sin(t/2)$.<br><b>Step 3:</b> $$x_{2e}(t) = \\frac{\\sin(t/2) - \\sin(t/2)}{2} = 0$$<b>Conclusion:</b> Guaranteed zero for <b>all $t \\in \\mathbb{R}$</b>.<br><i>Trap:</i> Do not solve $\\sin(t/2)=0$ ($t=2k\\pi$) — the question asks for $x_{2e}(t)$."
+        }
+      },
+      {
+        tag: "B1",
+        q: { vi: "$x[n] = \\delta[n] + 2\\delta[n-1] - \\delta[n-3]$, $h[n] = 2\\delta[n+1] + 2\\delta[n-1]$. Tính $y_3[n] = x[n+2] * h[n]$.", en: "$x[n] = \\delta[n] + 2\\delta[n-1] - \\delta[n-3]$, $h[n] = 2\\delta[n+1] + 2\\delta[n-1]$. Compute $y_3[n] = x[n+2] * h[n]$." },
+        s: {
+          vi: "<b>Bước 1 (Dịch trái 2):</b> $x[n+2] = \\delta[n+2] + 2\\delta[n+1] - \\delta[n-1]$.<br><b>Bước 2 (Phân phối $\\delta[n-a]*\\delta[n-b] = \\delta[n-(a+b)]$):</b><br>• Nhân $2\\delta[n+1]$: $2\\delta[n+3] + 4\\delta[n+2] - 2\\delta[n]$.<br>• Nhân $2\\delta[n-1]$: $2\\delta[n+1] + 4\\delta[n] - 2\\delta[n-2]$.<br><b>Bước 3 (Gộp cùng vị trí):</b> $(-2+4)\\delta[n] = +2\\delta[n]$.$$y_3[n] = 2\\delta[n+3] + 4\\delta[n+2] + 2\\delta[n+1] + 2\\delta[n] - 2\\delta[n-2]$$<b>Kiểm tra tổng:</b> $\\sum y = (\\sum x)(\\sum h) = 2 \\times 4 = 8$; $2+4+2+2+0-2 = 8$ ✓",
+          en: "<b>Step 1 (Shift left 2):</b> $x[n+2] = \\delta[n+2] + 2\\delta[n+1] - \\delta[n-1]$.<br><b>Step 2 (Distribute $\\delta[n-a]*\\delta[n-b] = \\delta[n-(a+b)]$):</b><br>• Times $2\\delta[n+1]$: $2\\delta[n+3] + 4\\delta[n+2] - 2\\delta[n]$.<br>• Times $2\\delta[n-1]$: $2\\delta[n+1] + 4\\delta[n] - 2\\delta[n-2]$.<br><b>Step 3 (Combine like terms):</b> $(-2+4)\\delta[n] = +2\\delta[n]$.$$y_3[n] = 2\\delta[n+3] + 4\\delta[n+2] + 2\\delta[n+1] + 2\\delta[n] - 2\\delta[n-2]$$<b>Sum check:</b> $\\sum y = (\\sum x)(\\sum h) = 2 \\times 4 = 8$; $2+4+2+2+0-2 = 8$ ✓"
+        }
+      },
+      {
+        tag: "B2",
+        q: { vi: "$x(t) = \\frac{1}{2j}\\sin(2t) + 2\\sin\\!\\left(\\frac{1}{2}t\\right)$. Tìm $T_0$, $\\{a_k\\}$ và dạng chuỗi Fourier đầy đủ.", en: "$x(t) = \\frac{1}{2j}\\sin(2t) + 2\\sin\\!\\left(\\frac{1}{2}t\\right)$. Find $T_0$, $\\{a_k\\}$, and the full Fourier series." },
+        s: {
+          vi: "<b>Bước 1:</b> $T_1 = \\frac{2\\pi}{2} = \\pi$, $T_2 = \\frac{2\\pi}{1/2} = 4\\pi \\Rightarrow$ <b>$T_0 = 4\\pi, \\; \\omega_0 = \\frac{1}{2}$</b> ($2t = 4\\omega_0 t$, $\\frac{1}{2}t = \\omega_0 t$).<br><b>Bước 2 (Euler):</b>$$\\frac{1}{2j}\\cdot\\frac{e^{j2t}-e^{-j2t}}{2j} = -\\frac{1}{4}e^{j4\\omega_0 t} + \\frac{1}{4}e^{-j4\\omega_0 t}, \\qquad 2\\cdot\\frac{e^{jt/2}-e^{-jt/2}}{2j} = -je^{j\\omega_0 t} + je^{-j\\omega_0 t}$$<b>Bước 3:</b> $a_1 = -j, \\; a_{-1} = j, \\; a_4 = -\\frac{1}{4}, \\; a_{-4} = \\frac{1}{4}$ (còn lại $0$).<br><b>Bước 4:</b> $x(t) = \\sum_{k=-4}^{4} a_k e^{jk\\frac{1}{2}t}$. <i>Lưu ý: tín hiệu phức nên không có $a_{-k}=a_k^*$!</i>",
+          en: "<b>Step 1:</b> $T_1 = \\pi$, $T_2 = 4\\pi \\Rightarrow$ <b>$T_0 = 4\\pi, \\; \\omega_0 = \\frac{1}{2}$</b> ($2t = 4\\omega_0 t$, $\\frac{1}{2}t = \\omega_0 t$).<br><b>Step 2 (Euler):</b>$$\\frac{1}{2j}\\cdot\\frac{e^{j2t}-e^{-j2t}}{2j} = -\\frac{1}{4}e^{j4\\omega_0 t} + \\frac{1}{4}e^{-j4\\omega_0 t}, \\qquad 2\\cdot\\frac{e^{jt/2}-e^{-jt/2}}{2j} = -je^{j\\omega_0 t} + je^{-j\\omega_0 t}$$<b>Step 3:</b> $a_1 = -j, \\; a_{-1} = j, \\; a_4 = -\\frac{1}{4}, \\; a_{-4} = \\frac{1}{4}$ (others $0$).<br><b>Step 4:</b> $x(t) = \\sum_{k=-4}^{4} a_k e^{jk\\frac{1}{2}t}$. <i>Note: complex signal $\\Rightarrow$ no conjugate symmetry!</i>"
+        }
+      },
+      {
+        tag: "C1",
+        q: { vi: "Hệ LTI có $x(t) = [e^{-t} + e^{-3t}]u(t)$ và $y(t) = [2e^{-t} - 2e^{-4t}]u(t)$. Tìm $h(t)$ và $H(j\\omega)$.", en: "LTI system: $x(t) = [e^{-t} + e^{-3t}]u(t)$, $y(t) = [2e^{-t} - 2e^{-4t}]u(t)$. Find $h(t)$ and $H(j\\omega)$." },
+        s: {
+          vi: "<b>Bước 1 (CTFT):</b>$$X(j\\omega) = \\frac{1}{1+j\\omega}+\\frac{1}{3+j\\omega} = \\frac{2(j\\omega+2)}{(1+j\\omega)(3+j\\omega)}, \\qquad Y(j\\omega) = \\frac{2}{1+j\\omega}-\\frac{2}{4+j\\omega} = \\frac{6}{(1+j\\omega)(4+j\\omega)}$$<b>Bước 2 (Khử $(1+j\\omega)$):</b>$$H(j\\omega) = \\frac{Y(j\\omega)}{X(j\\omega)} = \\frac{3(j\\omega+3)}{(j\\omega+2)(j\\omega+4)} = \\frac{3/2}{2+j\\omega} + \\frac{3/2}{4+j\\omega}$$<b>Bước 3 (CTFT ngược):</b>$$h(t) = \\frac{3}{2}\\left(e^{-2t} + e^{-4t}\\right)u(t)$$<b>Kiểm tra $\\omega=0$:</b> $H(0) = \\frac{3/2}{4/3} = \\frac{9}{8} = \\int_0^\\infty h(t)\\,dt$ ✓",
+          en: "<b>Step 1 (CTFT):</b>$$X(j\\omega) = \\frac{1}{1+j\\omega}+\\frac{1}{3+j\\omega} = \\frac{2(j\\omega+2)}{(1+j\\omega)(3+j\\omega)}, \\qquad Y(j\\omega) = \\frac{2}{1+j\\omega}-\\frac{2}{4+j\\omega} = \\frac{6}{(1+j\\omega)(4+j\\omega)}$$<b>Step 2 (Cancel $(1+j\\omega)$):</b>$$H(j\\omega) = \\frac{Y(j\\omega)}{X(j\\omega)} = \\frac{3(j\\omega+3)}{(j\\omega+2)(j\\omega+4)} = \\frac{3/2}{2+j\\omega} + \\frac{3/2}{4+j\\omega}$$<b>Step 3 (Inverse CTFT):</b>$$h(t) = \\frac{3}{2}\\left(e^{-2t} + e^{-4t}\\right)u(t)$$<b>Check at $\\omega=0$:</b> $H(0) = \\frac{3/2}{4/3} = \\frac{9}{8} = \\int_0^\\infty h(t)\\,dt$ ✓"
+        }
+      }
+    ]
+  },
+  {
+    title: { vi: "Đề 2 — Cuối kỳ (Thứ 6, 07/11/2025 · 100 phút)", en: "Exam 2 — Final Exam (Fri, 07/11/2025 · 100')" },
+    items: [
+      {
+        tag: "A1",
+        q: { vi: "Phân biệt tín hiệu chẵn/lẻ và tuần hoàn/không tuần hoàn, nêu ví dụ.", en: "Distinguish even/odd and periodic/aperiodic signals with one example of each." },
+        s: {
+          vi: "• <b>Chẵn:</b> $x(-t)=x(t)$ (vd $\\cos t$) · <b>Lẻ:</b> $x(-t)=-x(t)$ (vd $\\sin t$, luôn có $x(0)=0$).<br>• <b>Tuần hoàn:</b> $\\exists T_0>0$ với $x(t+T_0)=x(t)$ (vd $\\sin(2\\pi t)$, $T_0=1$) · <b>Không tuần hoàn:</b> $e^{-t}u(t)$.",
+          en: "• <b>Even:</b> $x(-t)=x(t)$ (e.g. $\\cos t$) · <b>Odd:</b> $x(-t)=-x(t)$ (e.g. $\\sin t$, $x(0)=0$).<br>• <b>Periodic:</b> $\\exists T_0>0$ with $x(t+T_0)=x(t)$ (e.g. $\\sin(2\\pi t)$, $T_0=1$) · <b>Aperiodic:</b> $e^{-t}u(t)$."
+        }
+      },
+      {
+        tag: "A2",
+        q: { vi: "Định nghĩa hệ LTI và nêu điều kiện causal, stable.", en: "Define an LTI system and state conditions for causality and stability." },
+        s: {
+          vi: "• <b>LTI:</b> vừa <b>Tuyến tính</b> ($ax_1+bx_2 \\to ay_1+by_2$) vừa <b>Bất biến</b> ($x(t-t_0)\\to y(t-t_0)$).<br>• <b>Causal:</b> $h(t)=0$ ($t<0$) / $h[n]=0$ ($n<0$).<br>• <b>BIBO Stable:</b> $\\int_{-\\infty}^{\\infty}|h(t)|\\,dt < \\infty$ / $\\sum_{n=-\\infty}^{\\infty}|h[n]| < \\infty$.",
+          en: "• <b>LTI:</b> both <b>Linear</b> ($ax_1+bx_2 \\to ay_1+by_2$) and <b>Time-Invariant</b> ($x(t-t_0)\\to y(t-t_0)$).<br>• <b>Causal:</b> $h(t)=0$ ($t<0$) / $h[n]=0$ ($n<0$).<br>• <b>BIBO Stable:</b> $\\int_{-\\infty}^{\\infty}|h(t)|\\,dt < \\infty$ / $\\sum_{n=-\\infty}^{\\infty}|h[n]| < \\infty$."
+        }
+      },
+      {
+        tag: "B1",
+        q: { vi: "$x(t) = e^{-2t}u(t)$, $h(t) = e^{-t}u(t)$. Tính & vẽ $y(t) = x(t)*h(t)$.", en: "$x(t) = e^{-2t}u(t)$, $h(t) = e^{-t}u(t)$. Compute & sketch $y(t) = x(t)*h(t)$." },
+        s: {
+          vi: "Điều kiện giao nhau: $0 \\le \\tau \\le t$.<br>• Với $t<0$: $y(t)=0$.<br>• Với $t\\ge 0$:$$y(t) = \\int_0^t e^{-2\\tau}e^{-(t-\\tau)}\\,d\\tau = e^{-t}\\int_0^t e^{-\\tau}\\,d\\tau = e^{-t}(1-e^{-t}) = e^{-t}-e^{-2t}$$<b>Kết quả:</b> $y(t)=(e^{-t}-e^{-2t})u(t)$, cực đại $y_{\\max}=\\frac{1}{4}$ tại $t=\\ln 2 \\approx 0.693$. (Xem hoạt ảnh ở <b>LAB 3</b>!)",
+          en: "Overlap condition: $0 \\le \\tau \\le t$.<br>• For $t<0$: $y(t)=0$.<br>• For $t\\ge 0$:$$y(t) = \\int_0^t e^{-2\\tau}e^{-(t-\\tau)}\\,d\\tau = e^{-t}\\int_0^t e^{-\\tau}\\,d\\tau = e^{-t}(1-e^{-t}) = e^{-t}-e^{-2t}$$<b>Result:</b> $y(t)=(e^{-t}-e^{-2t})u(t)$, peaking at $y_{\\max}=\\frac{1}{4}$ when $t=\\ln 2 \\approx 0.693$. (Animate in <b>LAB 3</b>!)"
+        }
+      },
+      {
+        tag: "B2",
+        q: { vi: "$y[n] = x[n] - \\frac{1}{2}x[n-1]$. Tìm $h[n]$, xét causal & stable.", en: "$y[n] = x[n] - \\frac{1}{2}x[n-1]$. Find $h[n]$, check causality & stability." },
+        s: {
+          vi: "<b>(a)</b> $h[n] = \\delta[n] - \\frac{1}{2}\\delta[n-1]$.<br><b>(b) Causal:</b> Có ($h[n]=0$ với $n<0$). <b>Stable:</b> Có ($\\sum|h[n]| = |1| + |-\\frac{1}{2}| = 1.5 < \\infty$).",
+          en: "<b>(a)</b> $h[n] = \\delta[n] - \\frac{1}{2}\\delta[n-1]$.<br><b>(b) Causal:</b> Yes ($h[n]=0$ for $n<0$). <b>Stable:</b> Yes ($\\sum|h[n]| = |1| + |-\\frac{1}{2}| = 1.5 < \\infty$)."
+        }
+      },
+      {
+        tag: "B3",
+        q: { vi: "$x(t) = \\cos(2\\pi t) + \\sin(4\\pi t)$. Tìm $T_0$, $\\{a_k\\}$, dạng FS đầy đủ.", en: "$x(t) = \\cos(2\\pi t) + \\sin(4\\pi t)$. Find $T_0$, $\\{a_k\\}$, and full FS form." },
+        s: {
+          vi: "<b>(a)</b> $T_1=1, \\; T_2=0.5 \\Rightarrow T_0=1, \\; \\omega_0=2\\pi$.<br><b>(b)</b> $x(t) = \\frac{1}{2}e^{j2\\pi t}+\\frac{1}{2}e^{-j2\\pi t}-\\frac{j}{2}e^{j4\\pi t}+\\frac{j}{2}e^{-j4\\pi t} \\Rightarrow a_{\\pm 1}=\\frac{1}{2}, \\; a_2=-\\frac{j}{2}, \\; a_{-2}=\\frac{j}{2}$.<br><b>(c)</b> $x(t) = \\sum_{k=-2}^{2} a_k e^{jk2\\pi t}$.",
+          en: "<b>(a)</b> $T_1=1, \\; T_2=0.5 \\Rightarrow T_0=1, \\; \\omega_0=2\\pi$.<br><b>(b)</b> $x(t) = \\frac{1}{2}e^{j2\\pi t}+\\frac{1}{2}e^{-j2\\pi t}-\\frac{j}{2}e^{j4\\pi t}+\\frac{j}{2}e^{-j4\\pi t} \\Rightarrow a_{\\pm 1}=\\frac{1}{2}, \\; a_2=-\\frac{j}{2}, \\; a_{-2}=\\frac{j}{2}$.<br><b>(c)</b> $x(t) = \\sum_{k=-2}^{2} a_k e^{jk2\\pi t}$."
+        }
+      },
+      {
+        tag: "C1",
+        q: { vi: "$x(t) = e^{-a|t|}$ ($a>0$). Tìm $X(j\\omega)$ và mô tả phổ biên độ.", en: "$x(t) = e^{-a|t|}$ ($a>0$). Find $X(j\\omega)$ and describe magnitude spectrum." },
+        s: {
+          vi: "$$X(j\\omega) = \\int_{-\\infty}^0 e^{(a-j\\omega)t}\\,dt + \\int_0^\\infty e^{-(a+j\\omega)t}\\,dt = \\frac{1}{a-j\\omega}+\\frac{1}{a+j\\omega} = \\frac{2a}{a^2+\\omega^2}$$Phổ biên độ thực dương, <b>chẵn</b>, dạng chuông, đạt đỉnh $\\frac{2}{a}$ tại $\\omega=0$ và giảm về $0$ khi $|\\omega|\\to\\infty$.",
+          en: "$$X(j\\omega) = \\int_{-\\infty}^0 e^{(a-j\\omega)t}\\,dt + \\int_0^\\infty e^{-(a+j\\omega)t}\\,dt = \\frac{1}{a-j\\omega}+\\frac{1}{a+j\\omega} = \\frac{2a}{a^2+\\omega^2}$$Real, positive, <b>even</b> bell curve peaking at $\\frac{2}{a}$ at $\\omega=0$, decaying to $0$ as $|\\omega|\\to\\infty$."
+        }
+      },
+      {
+        tag: "C2",
+        q: { vi: "$x[n] = (0.5)^n u[n]$. Tìm $X(e^{j\\omega})$, cực đại $|X|$ và vị trí.", en: "$x[n] = (0.5)^n u[n]$. Find $X(e^{j\\omega})$, max $|X|$, and where it occurs." },
+        s: {
+          vi: "$$X(e^{j\\omega}) = \\sum_{n=0}^{\\infty}(0.5e^{-j\\omega})^n = \\frac{1}{1-0.5e^{-j\\omega}}, \\qquad |X(e^{j\\omega})| = \\frac{1}{\\sqrt{1.25-\\cos\\omega}}$$Cực đại khi $\\cos\\omega=1 \\Rightarrow$ <b>$\\omega=2\\pi k$</b> (đoạn chính $\\omega=0$), giá trị <b>$|X|_{\\max} = \\frac{1}{1-0.5} = 2$</b>.",
+          en: "$$X(e^{j\\omega}) = \\sum_{n=0}^{\\infty}(0.5e^{-j\\omega})^n = \\frac{1}{1-0.5e^{-j\\omega}}, \\qquad |X(e^{j\\omega})| = \\frac{1}{\\sqrt{1.25-\\cos\\omega}}$$Maximized when $\\cos\\omega=1 \\Rightarrow$ <b>$\\omega=2\\pi k$</b> (primary $\\omega=0$), with <b>$|X|_{\\max} = \\frac{1}{1-0.5} = 2$</b>."
+        }
+      }
+    ]
+  },
+  {
+    title: { vi: "Đề 3 — Final Exam (content.png)", en: "Exam 3 — Past Final Exam (content.png)" },
+    items: [
+      {
+        tag: "A1",
+        q: { vi: "Định nghĩa tín hiệu energy và power + điều kiện toán + ví dụ.", en: "Define energy and power signals + math conditions + examples." },
+        s: {
+          vi: "• <b>Energy:</b> $0 < E_x = \\int_{-\\infty}^{\\infty}|x(t)|^2\\,dt < \\infty$ ($P_x=0$). Vd: $e^{-t}u(t)$ ($E_x=\\frac{1}{2}$).<br>• <b>Power:</b> $0 < P_x = \\lim_{T\\to\\infty}\\frac{1}{T}\\int_{-T/2}^{T/2}|x(t)|^2\\,dt < \\infty$ ($E_x=\\infty$). Vd: $\\cos(t)$ ($P_x=\\frac{1}{2}$).",
+          en: "• <b>Energy:</b> $0 < E_x = \\int_{-\\infty}^{\\infty}|x(t)|^2\\,dt < \\infty$ ($P_x=0$). E.g. $e^{-t}u(t)$ ($E_x=\\frac{1}{2}$).<br>• <b>Power:</b> $0 < P_x = \\lim_{T\\to\\infty}\\frac{1}{T}\\int_{-T/2}^{T/2}|x(t)|^2\\,dt < \\infty$ ($E_x=\\infty$). E.g. $\\cos(t)$ ($P_x=\\frac{1}{2}$)."
+        }
+      },
+      {
+        tag: "A2",
+        q: { vi: "Vì sao hệ LTI được đặc trưng hoàn toàn bởi đáp ứng xung $h(t)$?", en: "Why is an LTI system completely characterized by its impulse response $h(t)$?" },
+        s: {
+          vi: "1. Mọi tín hiệu tách qua xung $\\delta$: $x(t) = \\int_{-\\infty}^{\\infty} x(\\tau)\\delta(t-\\tau)\\,d\\tau$.<br>2. <b>Bất biến:</b> $\\delta(t-\\tau) \\to h(t-\\tau)$.<br>3. <b>Tuyến tính:</b> $y(t) = \\int_{-\\infty}^{\\infty} x(\\tau)h(t-\\tau)\\,d\\tau = x(t)*h(t)$.<br>$\\Rightarrow$ Biết $h(t)$ là biết đầu ra với mọi đầu vào!",
+          en: "1. Sifting: $x(t) = \\int_{-\\infty}^{\\infty} x(\\tau)\\delta(t-\\tau)\\,d\\tau$.<br>2. <b>Time-Invariance:</b> $\\delta(t-\\tau) \\to h(t-\\tau)$.<br>3. <b>Linearity:</b> $y(t) = \\int_{-\\infty}^{\\infty} x(\\tau)h(t-\\tau)\\,d\\tau = x(t)*h(t)$.<br>$\\Rightarrow$ $h(t)$ uniquely determines the output for every input!"
+        }
+      },
+      {
+        tag: "B1",
+        q: { vi: "$x(t) = u(t) - u(t-2)$, $h(t) = t\\,u(t)$. Tính và vẽ $y(t)$.", en: "$x(t) = u(t) - u(t-2)$, $h(t) = t\\,u(t)$. Compute & sketch $y(t)$." },
+        s: {
+          vi: "$$y(t) = \\begin{cases} 0, & t<0 \\\\ \\frac{t^2}{2}, & 0\\le t<2 \\\\ 2t-2, & t\\ge 2 \\end{cases}$$Liên tục tại $t=2$: $\\frac{2^2}{2}=2=2(2)-2$ (đạo hàm cũng bằng $2$ cả hai bên!).",
+          en: "$$y(t) = \\begin{cases} 0, & t<0 \\\\ \\frac{t^2}{2}, & 0\\le t<2 \\\\ 2t-2, & t\\ge 2 \\end{cases}$$Continuous at $t=2$: $\\frac{2^2}{2}=2=2(2)-2$ (derivative $=2$ on both sides!)."
+        }
+      },
+      {
+        tag: "B2",
+        q: { vi: "$y[t] = x[t] + 3x[t-1]$. Tìm $h[t]$, xét causal & stable.", en: "$y[t] = x[t] + 3x[t-1]$. Find $h[t]$, check causality & stability." },
+        s: {
+          vi: "<b>(1)</b> $h[t] = \\delta[t] + 3\\delta[t-1]$.<br><b>(2) Causal:</b> Có ($h[t]=0$ với $t<0$). <b>Stable:</b> Có ($|1|+|3|=4<\\infty$).",
+          en: "<b>(1)</b> $h[t] = \\delta[t] + 3\\delta[t-1]$.<br><b>(2) Causal:</b> Yes ($h[t]=0$ for $t<0$). <b>Stable:</b> Yes ($|1|+|3|=4<\\infty$)."
+        }
+      },
+      {
+        tag: "B3",
+        q: { vi: "$x(t) = 1 + \\cos(2t) + 2\\sin(4t)$. Tìm $T_0$, $\\{a_k\\}$, dạng FS đầy đủ.", en: "$x(t) = 1 + \\cos(2t) + 2\\sin(4t)$. Find $T_0$, $\\{a_k\\}$, and full FS form." },
+        s: {
+          vi: "<b>(1)</b> $T_0=\\pi, \\; \\omega_0=2$.<br><b>(2)</b> $a_0=1, \\; a_{\\pm 1}=\\frac{1}{2}, \\; a_2=-j, \\; a_{-2}=j$.<br><b>(3)</b> $x(t) = \\sum_{k=-2}^{2} a_k e^{j2kt}$.",
+          en: "<b>(1)</b> $T_0=\\pi, \\; \\omega_0=2$.<br><b>(2)</b> $a_0=1, \\; a_{\\pm 1}=\\frac{1}{2}, \\; a_2=-j, \\; a_{-2}=j$.<br><b>(3)</b> $x(t) = \\sum_{k=-2}^{2} a_k e^{j2kt}$."
+        }
+      },
+      {
+        tag: "C1",
+        q: { vi: "$x(t) = e^{-at}u(t)$ ($a>0$). Tìm $X(\\omega)$ và $|X(\\omega)|$.", en: "$x(t) = e^{-at}u(t)$ ($a>0$). Find $X(\\omega)$ and $|X(\\omega)|$." },
+        s: {
+          vi: "$$X(\\omega) = \\int_0^\\infty e^{-(a+j\\omega)t}\\,dt = \\frac{1}{a+j\\omega}, \\qquad |X(\\omega)| = \\frac{1}{\\sqrt{a^2+\\omega^2}}$$",
+          en: "$$X(\\omega) = \\int_0^\\infty e^{-(a+j\\omega)t}\\,dt = \\frac{1}{a+j\\omega}, \\qquad |X(\\omega)| = \\frac{1}{\\sqrt{a^2+\\omega^2}}$$"
+        }
+      },
+      {
+        tag: "C2",
+        q: { vi: "Xung chữ nhật $1$ khi $|t|\\le T$, $0$ khi $|t|>T$. Tìm $X(\\omega)$, cực đại $|X(\\omega)|$ và tần số.", en: "Rectangular pulse $1$ for $|t|\\le T$, $0$ otherwise. Find $X(\\omega)$, max $|X(\\omega)|$, and frequency." },
+        s: {
+          vi: "$$X(\\omega) = \\int_{-T}^{T} e^{-j\\omega t}\\,dt = \\frac{2\\sin(\\omega T)}{\\omega}$$Cực đại <b>$|X(\\omega)|_{\\max} = 2T$</b> tại <b>$\\omega = 0$</b> (vì $|\\sin u / u| \\le 1$ và $X(0)=2T$).",
+          en: "$$X(\\omega) = \\int_{-T}^{T} e^{-j\\omega t}\\,dt = \\frac{2\\sin(\\omega T)}{\\omega}$$Maximum <b>$|X(\\omega)|_{\\max} = 2T$</b> at <b>$\\omega = 0$</b> (since $|\\sin u / u| \\le 1$ and $X(0)=2T$)."
+        }
+      }
+    ]
+  }
+];
+
+let lang = 'vi';
+let convTimer = null;
+
+function renderMath() {
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+}
+
+function setLang(l) {
+  lang = l;
+  document.getElementById('btnVI').classList.toggle('active', l === 'vi');
+  document.getElementById('btnEN').classList.toggle('active', l === 'en');
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[l][k]) el.innerHTML = I18N[l][k];
+  });
+  renderExams();
+  drawAllLabs();
+  renderMath();
+}
+
+function renderExams() {
+  const c = document.getElementById('examContainer');
+  const openSet = new Set();
+  c.querySelectorAll('.sol-body.open').forEach(el => openSet.add(el.id));
+  c.innerHTML = EXAMS.map((ex, ei) => `
+    <div class="exam-card">
+      <div class="exam-head"><span>${ex.title[lang]}</span><span style="font-size:12px;color:var(--subtle);">${ex.items.length} questions</span></div>
+      ${ex.items.map((it, qi) => {
+        const id = `sol_${ei}_${qi}`;
+        const isOpen = openSet.has(id);
+        return `
+          <div class="q-item">
+            <div class="q-row">
+              <div class="q-text"><span class="q-tag">${it.tag}</span>${it.q[lang]}</div>
+              <button class="sol-btn" onclick="toggleSol('${id}', this)">${isOpen ? I18N[lang].hideSol : I18N[lang].showSol}</button>
+            </div>
+            <div class="sol-body${isOpen ? ' open' : ''}" id="${id}">${it.s[lang]}</div>
+          </div>`;
+      }).join('')}
+    </div>
+  `).join('');
+}
+
+function toggleSol(id, btn) {
+  const el = document.getElementById(id);
+  const open = el.classList.toggle('open');
+  btn.textContent = open ? I18N[lang].hideSol : I18N[lang].showSol;
+}
+
+/* Canvas Helper */
+function prepCanvas(id) {
+  const cv = document.getElementById(id);
+  const dpr = window.devicePixelRatio || 1;
+  const r = cv.getBoundingClientRect();
+  const w = Math.max(300, r.width);
+  const h = r.height;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function drawAxes(ctx, w, h, xMin, xMax, yMin, yMax) {
+  const tx = x => ((x - xMin) / (xMax - xMin)) * w;
+  const ty = y => h - ((y - yMin) / (yMax - yMin)) * h;
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+    ctx.beginPath(); ctx.moveTo(tx(gx), 0); ctx.lineTo(tx(gx), h); ctx.stroke();
+  }
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+  if (yMin <= 0 && yMax >= 0) { ctx.beginPath(); ctx.moveTo(0, ty(0)); ctx.lineTo(w, ty(0)); ctx.stroke(); }
+  if (xMin <= 0 && xMax >= 0) { ctx.beginPath(); ctx.moveTo(tx(0), 0); ctx.lineTo(tx(0), h); ctx.stroke(); }
+  return { tx, ty };
+}
+function plotFn(ctx, tx, ty, xMin, xMax, fn, color, width = 2.2, dash = []) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+  ctx.beginPath();
+  const N = 360;
+  for (let i = 0; i <= N; i++) {
+    const x = xMin + (i / N) * (xMax - xMin);
+    const y = fn(x);
+    if (i === 0) ctx.moveTo(tx(x), ty(y)); else ctx.lineTo(tx(x), ty(y));
+  }
+  ctx.stroke(); ctx.restore();
+}
+
+/* Lab 1: Transform */
+function baseSig(t) {
+  if (t >= 0 && t < 1) return t;
+  if (t >= 1 && t <= 2) return 1;
+  if (t > 2 && t <= 2.5) return 2 * (2.5 - t);
+  return 0;
+}
+function resetLab1() {
+  document.getElementById('slA').value = 1;
+  document.getElementById('slB').value = 0;
+  drawLab1();
+}
+function drawLab1() {
+  const a = parseFloat(document.getElementById('slA').value);
+  const b = parseFloat(document.getElementById('slB').value);
+  document.getElementById('vA').textContent = a;
+  document.getElementById('vB').textContent = b;
+  const { ctx, w, h } = prepCanvas('cvTransform');
+  const { tx, ty } = drawAxes(ctx, w, h, -5, 5, -0.3, 1.45);
+  plotFn(ctx, tx, ty, -5, 5, baseSig, '#94a3b8', 2, [5, 5]);
+  plotFn(ctx, tx, ty, -5, 5, t => baseSig(a * t + b), '#2563eb', 2.6);
+}
+
+/* Lab 2: Even / Odd */
+function eoFn(k, t) {
+  if (k === 'exp') return t >= 0 ? Math.exp(-t) : 0;
+  if (k === 'sin') return Math.sin(t / 2);
+  return Math.cos(t) + 0.6 * Math.sin(2 * t);
+}
+function drawLab2() {
+  const k = document.getElementById('eoSel').value;
+  document.getElementById('eoNote').textContent = k === 'sin'
+    ? (lang === 'vi' ? 'xₑ(t) = 0 với mọi t!' : 'xₑ(t) = 0 for all t!') : '';
+  const { ctx, w, h } = prepCanvas('cvEO');
+  const { tx, ty } = drawAxes(ctx, w, h, -5, 5, -1.8, 1.8);
+  plotFn(ctx, tx, ty, -5, 5, t => eoFn(k, t), '#0f172a', 2);
+  plotFn(ctx, tx, ty, -5, 5, t => 0.5 * (eoFn(k, t) + eoFn(k, -t)), '#2563eb', 2.4);
+  plotFn(ctx, tx, ty, -5, 5, t => 0.5 * (eoFn(k, t) - eoFn(k, -t)), '#0d9488', 2.4);
+}
+
+/* Lab 3: Convolution */
+function convDefs(mode) {
+  if (mode === 'ex2') return {
+    x: tau => tau >= 0 ? Math.exp(-2 * tau) : 0,
+    h: tau => tau >= 0 ? Math.exp(-tau) : 0,
+    y: t => t >= 0 ? Math.exp(-t) - Math.exp(-2 * t) : 0,
+    yMax: 0.35
+  };
+  return {
+    x: tau => (tau >= 0 && tau <= 2) ? 1 : 0,
+    h: tau => tau >= 0 ? tau : 0,
+    y: t => t < 0 ? 0 : (t < 2 ? 0.5 * t * t : 2 * t - 2),
+    yMax: 7.5
+  };
+}
+function resetConv() {
+  if (convTimer) { clearInterval(convTimer); convTimer = null; document.getElementById('convPlayBtn').textContent = '▶ Play'; }
+  document.getElementById('slConvT').value = 1.0;
+  drawConv();
+}
+function toggleConvPlay() {
+  const btn = document.getElementById('convPlayBtn');
+  if (convTimer) { clearInterval(convTimer); convTimer = null; btn.textContent = '▶ Play'; return; }
+  btn.textContent = '⏸ Pause';
+  convTimer = setInterval(() => {
+    const sl = document.getElementById('slConvT');
+    let v = parseFloat(sl.value) + 0.06;
+    if (v > 4.5) v = -1;
+    sl.value = v.toFixed(2);
+    drawConv();
+  }, 40);
+}
+function drawConv() {
+  const mode = document.getElementById('convSel').value;
+  const tNow = parseFloat(document.getElementById('slConvT').value);
+  document.getElementById('vConvT').textContent = tNow.toFixed(2);
+  const d = convDefs(mode);
+  const xMin = -1.5, xMax = 4.8;
+
+  // Top plot
+  const top = prepCanvas('cvConvTop');
+  const tTop = drawAxes(top.ctx, top.w, top.h, xMin, xMax, -0.1, mode === 'ex2' ? 1.2 : 2.8);
+  // Shade overlap
+  top.ctx.fillStyle = 'rgba(13,148,136,0.18)';
+  top.ctx.beginPath(); top.ctx.moveTo(tTop.tx(xMin), tTop.ty(0));
+  for (let i = 0; i <= 240; i++) {
+    const tau = xMin + (i / 240) * (xMax - xMin);
+    const v = Math.min(d.x(tau), d.h(tNow - tau));
+    top.ctx.lineTo(tTop.tx(tau), tTop.ty(Math.min(v, mode === 'ex2' ? 1.2 : 2.8)));
+  }
+  top.ctx.lineTo(tTop.tx(xMax), tTop.ty(0)); top.ctx.closePath(); top.ctx.fill();
+  plotFn(top.ctx, tTop.tx, tTop.ty, xMin, xMax, d.x, '#2563eb', 2.4);
+  plotFn(top.ctx, tTop.tx, tTop.ty, xMin, xMax, tau => d.h(tNow - tau), '#e11d48', 2.4);
+
+  // Bottom plot
+  const bot = prepCanvas('cvConvBot');
+  const tBot = drawAxes(bot.ctx, bot.w, bot.h, -1, 4.5, -0.05 * d.yMax, d.yMax);
+  plotFn(bot.ctx, tBot.tx, tBot.ty, -1, 4.5, d.y, '#cbd5e1', 2, [4, 4]);
+  plotFn(bot.ctx, tBot.tx, tBot.ty, -1, tNow, d.y, '#0d9488', 2.8);
+  const cy = d.y(tNow);
+  bot.ctx.fillStyle = '#0d9488';
+  bot.ctx.beginPath(); bot.ctx.arc(tBot.tx(tNow), tBot.ty(cy), 5, 0, Math.PI * 2); bot.ctx.fill();
+  bot.ctx.font = 'bold 12px monospace';
+  bot.ctx.fillText(`y(${tNow.toFixed(2)}) = ${cy.toFixed(3)}`, tBot.tx(tNow) + 8, Math.max(16, tBot.ty(cy) - 8));
+}
+
+/* Lab 4: Fourier Series */
+function drawFS() {
+  const mode = document.getElementById('fsSel').value;
+  const N = parseInt(document.getElementById('slFS').value, 10);
+  document.getElementById('vFS').textContent = N;
+  const { ctx, w, h } = prepCanvas('cvFS');
+  if (mode === 'square') {
+    const { tx, ty } = drawAxes(ctx, w, h, -Math.PI, Math.PI, -1.45, 1.45);
+    plotFn(ctx, tx, ty, -Math.PI, Math.PI, t => Math.sin(t) >= 0 ? 1 : -1, '#94a3b8', 1.8, [5, 5]);
+    plotFn(ctx, tx, ty, -Math.PI, Math.PI, t => {
+      let s = 0;
+      for (let k = 1; k <= N; k += 2) s += (4 / (k * Math.PI)) * Math.sin(k * t);
+      return s;
+    }, '#0d9488', 2.6);
+  } else if (mode === 'ex2') {
+    const { tx, ty } = drawAxes(ctx, w, h, 0, 2, -2.3, 2.3);
+    plotFn(ctx, tx, ty, 0, 2, t => Math.cos(2 * Math.PI * t) + Math.sin(4 * Math.PI * t), '#0d9488', 2.6);
+  } else {
+    const { tx, ty } = drawAxes(ctx, w, h, 0, 2 * Math.PI, -2.5, 4.5);
+    plotFn(ctx, tx, ty, 0, 2 * Math.PI, t => 1 + Math.cos(2 * t) + 2 * Math.sin(4 * t), '#0d9488', 2.6);
+  }
+}
+
+/* Lab 5: Spectrum */
+function drawSpec() {
+  const mode = document.getElementById('specSel').value;
+  const sl = document.getElementById('slSpec');
+  const lbl = document.getElementById('specLbl');
+  let p = parseFloat(sl.value);
+  if (mode === 'dtft') {
+    lbl.textContent = 'a =';
+    if (p > 0.85) p = 0.85;
+    if (p < -0.85) p = -0.85;
+    document.getElementById('vSpec').textContent = p.toFixed(2);
+    const { ctx, w, h } = prepCanvas('cvSpec');
+    const maxV = 1 / (1 - Math.abs(p));
+    const { tx, ty } = drawAxes(ctx, w, h, -Math.PI, Math.PI, 0, Math.max(2.5, maxV * 1.15));
+    plotFn(ctx, tx, ty, -Math.PI, Math.PI, om => 1 / Math.sqrt(1 - 2 * p * Math.cos(om) + p * p), '#0d9488', 2.6);
+    const where = p >= 0 ? 'ω = 0' : 'ω = ±π';
+    document.getElementById('specPeak').textContent = `Max = ${maxV.toFixed(2)} @ ${where}`;
+  } else {
+    const val = Math.max(0.25, Math.abs(p));
+    lbl.textContent = mode === 'rect' ? 'T =' : 'a =';
+    document.getElementById('vSpec').textContent = val.toFixed(2);
+    const { ctx, w, h } = prepCanvas('cvSpec');
+    let fn, maxV;
+    if (mode === 'exp1') { fn = om => 1 / Math.sqrt(val * val + om * om); maxV = 1 / val; }
+    else if (mode === 'exp2') { fn = om => (2 * val) / (val * val + om * om); maxV = 2 / val; }
+    else { fn = om => Math.abs(om) < 1e-4 ? 2 * val : Math.abs(2 * Math.sin(om * val) / om); maxV = 2 * val; }
+    const { tx, ty } = drawAxes(ctx, w, h, -10, 10, 0, maxV * 1.18);
+    plotFn(ctx, tx, ty, -10, 10, fn, '#2563eb', 2.6);
+    document.getElementById('specPeak').textContent = `Max = ${maxV.toFixed(2)} @ ω = 0`;
+  }
+}
+
+/* Lab 6: Sampling */
+function drawSamp() {
+  const fs = parseFloat(document.getElementById('slFs').value);
+  const fM = 2.0;
+  document.getElementById('vFs').textContent = fs.toFixed(1);
+  const ok = fs > 2 * fM;
+  const st = document.getElementById('sampStatus');
+  st.className = 'status-pill ' + (ok ? 'ok' : 'bad');
+  st.textContent = ok
+    ? `OK: fₛ (${fs.toFixed(1)}) > 2·f_M (4.0)`
+    : (lang === 'vi' ? `ALIASING! fₛ (${fs.toFixed(1)}) ≤ 2·f_M (4.0)` : `ALIASING! fₛ (${fs.toFixed(1)}) ≤ 2·f_M (4.0)`);
+
+  const { ctx, w, h } = prepCanvas('cvSamp');
+  const { tx, ty } = drawAxes(ctx, w, h, 0, 1.5, -1.25, 1.25);
+  plotFn(ctx, tx, ty, 0, 1.5, t => Math.sin(2 * Math.PI * fM * t), '#94a3b8', 2, [5, 5]);
+  const fAlias = Math.abs(fM - Math.round(fM / fs) * fs);
+  if (!ok) {
+    const sign = (fM - Math.round(fM / fs) * fs) < 0 ? -1 : 1;
+    plotFn(ctx, tx, ty, 0, 1.5, t => sign * Math.sin(2 * Math.PI * fAlias * t), '#e11d48', 2.2);
+  }
+  const Ts = 1 / fs;
+  for (let n = 0; n * Ts <= 1.5001; n++) {
+    const t = n * Ts, y = Math.sin(2 * Math.PI * fM * t);
+    ctx.strokeStyle = ok ? '#2563eb' : '#d97706'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(tx(t), ty(0)); ctx.lineTo(tx(t), ty(y)); ctx.stroke();
+    ctx.fillStyle = ok ? '#2563eb' : '#d97706';
+    ctx.beginPath(); ctx.arc(tx(t), ty(y), 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function drawAllLabs() { drawLab1(); drawLab2(); drawConv(); drawFS(); drawSpec(); drawSamp(); }
+
+/* Mobile menu & active nav */
+document.getElementById('menuBtn').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+document.querySelectorAll('.nav-link').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelectorAll('.nav-link').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+    document.getElementById('sidebar').classList.remove('open');
+  });
+});
+
+window.addEventListener('resize', drawAllLabs);
+window.addEventListener('load', () => { renderMath(); drawAllLabs(); });
+setLang('vi');
+</script>
+</body>
+</html>
